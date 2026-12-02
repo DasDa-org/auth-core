@@ -29,7 +29,7 @@ function canonicalizeUserRecord(array $user, int $index, bool $hasAdmin): array
         'password_reset_expires_at' => isset($user['password_reset_expires_at']) && is_int($user['password_reset_expires_at'])
             ? $user['password_reset_expires_at']
             : null,
-    ];
+    ] + (isset($user['totp']) && is_array($user['totp']) && !empty($user['totp']['secret_enc']) ? ['totp' => $user['totp']] : []);
 }
 
 function canonicalizeUsersStore(array $store): array

@@ -57,7 +57,8 @@ function currentUserIsAdmin(): bool
     return $user !== null && !empty($user['is_admin']);
 }
 
-function loginUser(string $username, string $password): bool
+/** Benutzername und Passwort prüfen (ohne Sitzung). Liefert den Benutzer oder null. */
+function verifyUserCredentials(string $username, string $password): ?array
 {
     $user = findUser($username);
 
@@ -65,16 +66,27 @@ function loginUser(string $username, string $password): bool
         // Gleiche Antwortzeit wie bei vorhandenem Konto (kein Erraten von Benutzernamen über die Zeit)
         password_verify($password, '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMa');
 
-        return false;
+        return null;
     }
 
     if (!password_verify($password, (string) $user['password_hash'])) {
-        return false;
+        return null;
     }
 
     if (password_needs_rehash((string) $user['password_hash'], PASSWORD_DEFAULT)) {
         updateUserPassword((string) $user['username_normalized'], $password);
         $user = findUserByNormalizedUsername((string) $user['username_normalized']) ?? $user;
+    }
+
+    return $user;
+}
+
+function loginUser(string $username, string $password): bool
+{
+    $user = verifyUserCredentials($username, $password);
+
+    if ($user === null) {
+        return false;
     }
 
     establishAuthenticatedSession($user);

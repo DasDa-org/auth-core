@@ -99,6 +99,10 @@ function authDefaultConfig(): array
             'forgot_password' => 'forgot-password.php',
             'reset_password' => 'reset-password.php',
             'sso' => 'sso.php',
+            'two_factor' => 'two-factor.php',
+            'two_factor_setup' => 'two-factor-setup.php',
+            'api_two_factor' => 'api/two-factor-action.php',
+            'api_admin_reset_two_factor' => 'api/admin-reset-two-factor.php',
             'brand_logo' => 'brand-logo.php',
             'after_login' => 'index.php',
             'after_register' => 'index.php',
@@ -127,6 +131,12 @@ function authDefaultConfig(): array
             'apps_file' => $authStorageDir . DIRECTORY_SEPARATOR . 'sso-apps.json',
             'nonce_file' => $authStorageDir . DIRECTORY_SEPARATOR . 'sso-nonces.json',
             'token_lifetime' => 60,
+        ],
+        // Zwei-Faktor-Anmeldung (TOTP): enabled = verfügbar; required_for_admins = Administratoren müssen sie einrichten
+        'two_factor' => [
+            'enabled' => true,
+            'required_for_admins' => false,
+            'issuer' => '',
         ],
         'html_app_rewrites' => [
             'index.html' => 'index.php',

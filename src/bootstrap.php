@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/security.php';
 require_once __DIR__ . '/login-guard.php';
+require_once __DIR__ . '/totp.php';
 require_once __DIR__ . '/hooks.php';
 require_once __DIR__ . '/format.php';
 require_once __DIR__ . '/flash.php';
@@ -18,6 +19,7 @@ require_once __DIR__ . '/branding.php';
 require_once __DIR__ . '/branding-panel.php';
 require_once __DIR__ . '/password-reset.php';
 require_once __DIR__ . '/mailer.php';
+require_once __DIR__ . '/two-factor.php';
 
 /** Sitzungsdauer (Server-Sitzung und Cookie): 24 Stunden. */
 const AUTH_SESSION_LIFETIME = 86400;
@@ -69,4 +71,6 @@ function authCoreBootstrap(string $webRoot, array $appConfigOverrides = []): voi
     } else {
         maintainPersistentLogin($currentUser);
     }
+
+    authEnforceTwoFactor();
 }

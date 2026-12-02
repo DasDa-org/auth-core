@@ -29,7 +29,8 @@ if ($gesperrt > 0) {
     redirectTo(authRoute('login') . '?redirect=' . rawurlencode($redirect));
 }
 
-if (!loginUser($username, $password)) {
+$user = verifyUserCredentials($username, $password);
+if ($user === null) {
     authGuardFailure($username);
     $gesperrt = authGuardLockedSeconds($username);
     setFlash('error', $gesperrt > 0 ? authGuardMessage($gesperrt) : 'Benutzername oder Passwort sind ungültig.');
@@ -37,5 +38,14 @@ if (!loginUser($username, $password)) {
 }
 
 authGuardSuccess($username);
+
+// Zweiter Faktor nötig (oder noch einzurichten)? Dann noch keine Sitzung, sondern Wartezustand.
+if (userNeedsTwoFactor($user)) {
+    twoFactorPendingStart($user, $redirect);
+    redirectTo(authRoute(userTotpEnabled($user) ? 'two_factor' : 'two_factor_setup'));
+}
+
+establishAuthenticatedSession($user);
+rememberUser($user, currentPersistentLoginCookie());
 setFlash('success', 'Erfolgreich angemeldet.');
 redirectTo($redirect);

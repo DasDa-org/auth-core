@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/security.php';
+require_once __DIR__ . '/login-guard.php';
 require_once __DIR__ . '/hooks.php';
 require_once __DIR__ . '/format.php';
 require_once __DIR__ . '/flash.php';
@@ -34,7 +36,8 @@ function authCoreBootstrap(string $webRoot, array $appConfigOverrides = []): voi
 
     if (session_status() !== PHP_SESSION_ACTIVE) {
         $config = authConfig();
-        $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+        $secure = authRequestIsHttps();
+        authSendSecurityHeaders();
 
         ini_set('session.use_strict_mode', '1');
         ini_set('session.use_only_cookies', '1');

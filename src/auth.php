@@ -62,6 +62,9 @@ function loginUser(string $username, string $password): bool
     $user = findUser($username);
 
     if ($user === null || empty($user['is_active'])) {
+        // Gleiche Antwortzeit wie bei vorhandenem Konto (kein Erraten von Benutzernamen über die Zeit)
+        password_verify($password, '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMa');
+
         return false;
     }
 

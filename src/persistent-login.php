@@ -32,7 +32,7 @@ function persistentLoginEnabled(): bool
 
 function persistentLoginIsSecure(): bool
 {
-    return !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+    return authRequestIsHttps();
 }
 
 function persistentLoginCookieName(): string

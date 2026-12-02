@@ -23,6 +23,14 @@ if ($identifier === '') {
     redirectTo(authRoute('login'));
 }
 
+// Mail-Flut verhindern: wiederholte Anfragen von derselben Adresse werden still nicht mehr bearbeitet
+$guardKey = 'forgot:' . authClientIp();
+if (authGuardLockedSeconds($guardKey) > 0) {
+    setFlash('success', $successMessage);
+    redirectTo(authRoute('login'));
+}
+authGuardFailure($guardKey);
+
 $user = strpos($identifier, '@') !== false ? findUserByEmail($identifier) : findUser($identifier);
 
 if ($user !== null && !empty($user['is_active']) && !empty($user['email'])) {

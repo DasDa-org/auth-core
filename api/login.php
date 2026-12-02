@@ -23,10 +23,19 @@ if ($username === '' || $password === '') {
     redirectTo(authRoute('login') . '?redirect=' . rawurlencode($redirect));
 }
 
-if (!loginUser($username, $password)) {
-    setFlash('error', 'Benutzername oder Passwort sind ungültig.');
+$gesperrt = authGuardLockedSeconds($username);
+if ($gesperrt > 0) {
+    setFlash('error', authGuardMessage($gesperrt));
     redirectTo(authRoute('login') . '?redirect=' . rawurlencode($redirect));
 }
 
+if (!loginUser($username, $password)) {
+    authGuardFailure($username);
+    $gesperrt = authGuardLockedSeconds($username);
+    setFlash('error', $gesperrt > 0 ? authGuardMessage($gesperrt) : 'Benutzername oder Passwort sind ungültig.');
+    redirectTo(authRoute('login') . '?redirect=' . rawurlencode($redirect));
+}
+
+authGuardSuccess($username);
 setFlash('success', 'Erfolgreich angemeldet.');
 redirectTo($redirect);
